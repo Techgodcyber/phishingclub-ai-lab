@@ -77,7 +77,7 @@ make down
 
 ## Notes
 
-- The AI Assistant is **context-aware** — it knows which page you're on
+- The AI Assistant is **context-aware**: it knows which page you're on
 - System prompt emphasizes **authorized testing only** and legal/ethical use
 - Conversation history is stored client-side (cleared when you close the chat)
 - API requests are made directly from the backend to Claude/Deepseek
