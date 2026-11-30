@@ -54,6 +54,7 @@ type Controllers struct {
 	ReportTemplate      *controller.ReportTemplate
 	Branding            *controller.Branding
 	Script              *controller.Script
+	AIAssistant         *controller.AIAssistant
 }
 
 // NewControllers creates a collection of controllers
@@ -282,6 +283,16 @@ func NewControllers(
 		Common:          common,
 		BrandingService: services.Branding,
 	}
+	aiAssistant := &controller.AIAssistant{
+		Common:        common,
+		CampaignSvc:   services.Campaign,
+		DomainSvc:     services.Domain,
+		RecipientSvc:  services.Recipient,
+		PageSvc:       services.Page,
+		ProxySvc:      services.Proxy,
+		OptionService: services.Option,
+		RecipientGroupSvc: services.RecipientGroup, CampaignTemplateSvc: services.CampaignTemplate, AllowDenyService: services.AllowDeny, AllowDenyRepo: repositories.AllowDeny,
+	}
 
 	return &Controllers{
 		ContentRegistry:     contentRegistry,
@@ -329,5 +340,6 @@ func NewControllers(
 		ReportTemplate:      reportTemplate,
 		Branding:            branding,
 		Script:              script,
+		AIAssistant:         aiAssistant,
 	}
 }

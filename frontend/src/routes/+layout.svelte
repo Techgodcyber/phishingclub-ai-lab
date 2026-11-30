@@ -23,6 +23,10 @@
 	import { displayMode } from '$lib/store/displayMode';
 	import { toggleVimMode } from '$lib/store/vimMode.js';
 	import { resetInstalledResources } from '$lib/store/installedResources.js';
+	import AIAssistant from '$lib/components/AIAssistant.svelte';
+import CampaignWizard from '$lib/components/CampaignWizard.svelte';
+
+let showWizard = false;
 
 	// services
 	const session = Session.instance;
@@ -331,7 +335,42 @@
 	{/if}
 </div>
 
+{#if loginStatus === AppStateService.LOGIN.LOGGED_IN}
+	{#if showWizard}
+		<CampaignWizard />
+	{:else}
+		<AIAssistant />
+	{/if}
+	<button class="wizard-toggle" on:click={() => (showWizard = !showWizard)} title="Toggle Campaign Wizard">
+		{showWizard ? '💬' : '🧙'}
+	</button>
+{/if}
+
 <style>
+	.wizard-toggle {
+		position: fixed;
+		bottom: 100px;
+		right: 20px;
+		width: 50px;
+		height: 50px;
+		border-radius: 50%;
+		background: white;
+		border: 2px solid #007bff;
+		cursor: pointer;
+		font-size: 24px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+		transition: all 0.3s;
+		z-index: 999;
+	}
+
+	.wizard-toggle:hover {
+		background: #f8f9fa;
+		transform: scale(1.1);
+	}
+
 	:global(body, table th) {
 		user-select: none;
 

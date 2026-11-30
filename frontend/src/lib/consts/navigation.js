@@ -84,6 +84,10 @@ export const route = {
 		label: 'Campaigns',
 		route: '/campaign/'
 	},
+	results: {
+		label: 'Results',
+		route: '/results/'
+	},
 	programs: {
 		label: 'Programs',
 		route: '/program/',
@@ -133,7 +137,7 @@ export const menu = [
 	{
 		label: 'Campaigns',
 		type: 'submenu',
-		items: [route.campaigns, route.programs, route.campaignTemplates, route.allowDeny, route.webhook]
+		items: [route.campaigns, route.results, route.programs, route.campaignTemplates, route.allowDeny, route.webhook]
 	},
 
 	{

@@ -5017,6 +5017,69 @@ func (c *Campaign) HandleDataAnonymizeCampaigns(
 	return nil
 }
 
+// LaunchPendingByID sends a campaign that was created with a schedule time
+// before that time. It clears the schedule and schedules the campaign now, the
+// same way SchedulePendingCampaigns does for a due campaign.
+func (c *Campaign) LaunchPendingByID(
+	ctx context.Context,
+	session *model.Session,
+	id *uuid.UUID,
+) (err error) {
+	ae := NewAuditEvent("Campaign.LaunchPendingByID", session)
+	defer c.auditDone(ae, &err)
+	ae.Details["id"] = id.String()
+	isAuthorized, err := IsAuthorized(session, data.PERMISSION_ALLOW_GLOBAL)
+	if err != nil && !errors.Is(err, errs.ErrAuthorizationFailed) {
+		c.LogAuthError(err)
+		return errs.Wrap(err)
+	}
+	if !isAuthorized {
+		c.AuditLogNotAuthorized(ae)
+		return errs.Wrap(errs.ErrAuthorizationFailed)
+	}
+	campaign, err := c.CampaignRepository.GetByID(
+		ctx,
+		id,
+		&repository.CampaignOption{
+			WithRecipientGroups: true,
+			WithAllowDeny:       true,
+		},
+	)
+	if err != nil {
+		c.Logger.Errorw("failed to get campaign by id", "error", err)
+		return errs.Wrap(err)
+	}
+	if campaign.IsProgramManaged() {
+		return errs.Wrap(gorm.ErrRecordNotFound)
+	}
+	if campaign.ClosedAt.IsSpecified() && !campaign.ClosedAt.IsNull() {
+		return errs.Wrap(errs.ErrCampaignAlreadyClosed)
+	}
+	if !campaign.ScheduleAt.IsSpecified() || campaign.ScheduleAt.IsNull() {
+		return validate.WrapErrorWithField(errors.New("campaign is not waiting to be launched"), "campaignID")
+	}
+	// clear schedule_at before scheduling, as SchedulePendingCampaigns does, so
+	// a repeated launch can not schedule the same campaign twice
+	clearScheduleAt := model.Campaign{}
+	clearScheduleAt.ScheduleAt.SetNull()
+	if err := c.CampaignRepository.UpdateByID(ctx, id, &clearScheduleAt); err != nil {
+		c.Logger.Errorw("failed to clear schedule_at before launch", "campaignID", id, "error", err)
+		return errs.Wrap(err)
+	}
+	if err := c.schedule(ctx, session, campaign); err != nil {
+		c.Logger.Errorw("failed to launch campaign", "campaignID", id, "error", err)
+		return errs.Wrap(err)
+	}
+	// clear the persisted jitter now that scheduling is done
+	clearJitter := model.Campaign{}
+	clearJitter.JitterMin.SetNull()
+	clearJitter.JitterMax.SetNull()
+	if err := c.CampaignRepository.UpdateByID(ctx, id, &clearJitter); err != nil {
+		c.Logger.Errorw("failed to clear jitter after launch", "campaignID", id, "error", err)
+	}
+	return nil
+}
+
 // SchedulePendingCampaigns is called by the task runner. It finds all campaigns
 // whose schedule_at time has passed and triggers schedule() for each.
 func (c *Campaign) SchedulePendingCampaigns(

@@ -291,6 +291,11 @@ const (
 	ROUTE_V1_GEOIP_METADATA = "/api/v1/geoip/metadata"
 	ROUTE_V1_GEOIP_LOOKUP   = "/api/v1/geoip/lookup"
 
+	// AI Assistant
+	ROUTE_V1_AI_ASSISTANT        = "/api/ai-assistant"
+	ROUTE_V1_AI_ASSISTANT_ACTION = "/api/ai-assistant/action"
+	ROUTE_V1_AI_ASSISTANT_KEY    = "/api/v1/ai-assistant/key/:provider"
+
 	ROUTE_V1_IPDATA_STATUS           = "/api/v1/ipdata/status"
 	ROUTE_V1_IPDATA_PACKAGE_KIND     = "/api/v1/ipdata/package/:kind"
 	ROUTE_V1_IPDATA_PACKAGE_DOWNLOAD = "/api/v1/ipdata/package/:kind/download"
@@ -453,6 +458,12 @@ func setupRoutes(
 		// with a sandbox CSP
 		POST(ROUTE_V1_PREVIEW, middleware.SessionHandler, controllers.Preview.Render).
 		POST(ROUTE_V1_PREVIEW_PACKAGE, middleware.SessionHandler, controllers.Preview.RenderPackage).
+		// AI Assistant
+		POST(ROUTE_V1_AI_ASSISTANT, middleware.SessionHandler, controllers.AIAssistant.HandleAIAssistantRequest).
+		POST(ROUTE_V1_AI_ASSISTANT_ACTION, middleware.SessionHandler, controllers.AIAssistant.ExecuteAction).
+		GET(ROUTE_V1_AI_ASSISTANT_KEY, middleware.SessionHandler, controllers.AIAssistant.GetAIKeyStatus).
+		POST(ROUTE_V1_AI_ASSISTANT_KEY, middleware.SessionHandler, controllers.AIAssistant.SetAIKey).
+		DELETE(ROUTE_V1_AI_ASSISTANT_KEY, middleware.SessionHandler, controllers.AIAssistant.ClearAIKey).
 		// company
 		POST(ROUTE_V1_COMPANY, middleware.SessionHandler, controllers.Company.Create).
 		POST(ROUTE_V1_COMPANY_ID, middleware.SessionHandler, controllers.Company.ChangeName).

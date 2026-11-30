@@ -14,6 +14,7 @@
 	import System from './panels/System.svelte';
 	import Branding from './panels/Branding.svelte';
 	import IPData from './panels/IPData.svelte';
+	import AIKeys from './panels/AIKeys.svelte';
 	import Reporting from './panels/Reporting.svelte';
 
 	// Red Team panel is only shown in modes that show red team features.
@@ -25,6 +26,9 @@
 		{ id: 'scim', label: 'SCIM', component: Scim },
 		{ id: 'data', label: 'Data', component: Data },
 		{ id: 'ipdata', label: 'IP Data', component: IPData },
+			...(!companyContext.isCompany
+				? [{ id: 'ai', label: 'AI Assistant', component: AIKeys }]
+				: []),
 		{ id: 'reports', label: 'PDF Reports', component: Reports },
 		...(!companyContext.isCompany
 			? [{ id: 'reporting', label: 'Reporting Inbox', component: Reporting }]

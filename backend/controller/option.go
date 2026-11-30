@@ -28,6 +28,10 @@ func (c *Option) Get(g *gin.Context) {
 		c.Response.BadRequestMessage(g, "option is required")
 		return
 	}
+	if key == data.OptionKeyAIClaudeAPIKey || key == data.OptionKeyAIDeepseekAPIKey {
+		c.Response.BadRequestMessage(g, "option is not readable")
+		return
+	}
 	ctx := g.Request.Context()
 	option, err := c.OptionService.GetOption(
 		ctx,

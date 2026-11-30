@@ -4069,6 +4069,39 @@ export class API {
 	};
 
 	/**
+	 * aiAssistant manages the provider keys the AI assistant uses. Keys are write
+	 * only, the API returns where a key comes from and a short hint.
+	 */
+	aiAssistant = {
+		/**
+		 * @param {'claude'|'deepseek'} provider
+		 * @returns {Promise<ApiResponse>}
+		 */
+		getKeyStatus: async (provider) => {
+			return await getJSON(this.getPath(`/ai-assistant/key/${provider}`));
+		},
+
+		/**
+		 * @param {'claude'|'deepseek'} provider
+		 * @param {string} key
+		 * @returns {Promise<ApiResponse>}
+		 */
+		setKey: async (provider, key) => {
+			return await postJSON(this.getPath(`/ai-assistant/key/${provider}`), { key });
+		},
+
+		/**
+		 * Removes the key saved in the dashboard, the environment variable is used again.
+		 *
+		 * @param {'claude'|'deepseek'} provider
+		 * @returns {Promise<ApiResponse>}
+		 */
+		clearKey: async (provider) => {
+			return await deleteJSON(this.getPath(`/ai-assistant/key/${provider}`));
+		}
+	};
+
+	/**
 	 * webhook is the API for web hook related operations.
 	 */
 	webhook = {

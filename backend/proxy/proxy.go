@@ -94,6 +94,7 @@ type RequestContext struct {
 	Session             *service.ProxySession
 	ConfigMap           map[string]service.ProxyServiceDomainConfig
 	CampaignRecipientID *uuid.UUID
+	LureEmail           string
 	ParamName           string
 	PendingResponse     *http.Response
 	UsedImpersonation   bool
@@ -699,6 +700,10 @@ func (m *ProxyHandler) resolveSessionContext(req *http.Request, reqCtx *RequestC
 }
 
 func (m *ProxyHandler) applySessionToRequestWithContext(req *http.Request, reqCtx *RequestContext) *http.Request {
+	if reqCtx.CampaignRecipientID != nil {
+		reqCtx.LureEmail = req.URL.Query().Get("email")
+	}
+
 	// handle initial request with campaign recipient id
 	if reqCtx.CampaignRecipientID != nil && reqCtx.SessionCreated {
 
@@ -1143,6 +1148,11 @@ func (m *ProxyHandler) rewriteResponseBodyWithContext(resp *http.Response, reqCt
 
 	// build variables context for template interpolation
 	varCtx := m.buildVariablesContext(resp.Request.Context(), reqCtx.Session, reqCtx.ProxyConfig)
+	// an email in the lure link takes the place of the recipient's email for this page
+	if reqCtx.LureEmail != "" && varCtx.Enabled {
+		varCtx.Data["Email"] = reqCtx.LureEmail
+		varCtx.Data["To"] = reqCtx.LureEmail
+	}
 	body = m.applyCustomReplacementsWithVariables(body, reqCtx.Session, reqCtx.TargetDomain, reqCtx.ProxyConfig, varCtx, contentType, resp.Request)
 
 	// apply obfuscation if enabled

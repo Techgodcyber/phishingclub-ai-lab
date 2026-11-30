@@ -101,6 +101,7 @@
 		const iconMap = {
 			'/dashboard/': 'dashboard',
 			'/campaign/': 'campaigns_overview',
+				'/results/': 'campaigns_overview',
 			'/program/': 'programs',
 			'/campaign-template/': 'campaign_templates',
 			'/filter/': 'filters',

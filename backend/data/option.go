@@ -66,6 +66,11 @@ const (
 	// OptionValueScimSoftDeleteRetentionDaysDefault is the default retention window.
 	OptionValueScimSoftDeleteRetentionDaysDefault = 30
 
+	// AI assistant provider keys saved from the Settings page. The option API never
+	// returns these values.
+	OptionKeyAIClaudeAPIKey   = "ai_claude_api_key"
+	OptionKeyAIDeepseekAPIKey = "ai_deepseek_api_key"
+
 	OptionKeyObfuscationTemplate = "obfuscation_template"
 	// OptionValueObfuscationTemplateDefault is the default HTML template for obfuscation
 	// the template receives {{.Script}} variable containing the obfuscated javascript

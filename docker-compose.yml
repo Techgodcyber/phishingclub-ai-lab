@@ -21,11 +21,11 @@ services:
       - air_conf=/app/.air.docker.toml
       - TERM=xterm-256color
     ports:
-      - 2345:2345 # debugger
-      - 80:8000 # HTTP phishing server
-      - 443:8001 # HTTPS phishing server
+      - 127.0.0.1:2345:2345 # debugger
+      - 127.0.0.1:80:8000 # HTTP phishing server
+      - 127.0.0.1:443:8001 # HTTPS phishing server
       # HTTPS administration server - used for proxying requests to /api endpoints
-      - 8002:8002
+      - 127.0.0.1:8002:8002
     # restart on-failure is so when the containers are started and the backend has not yet build
     # the files, the backend will not fail compiling due to missing files to embed.
     # this might be fixable by using a go build flag, as files for the frontend are fetched on
@@ -38,7 +38,7 @@ services:
   # NOTICE - the frontend proxys the backend ports via 8003
   frontend:
     ports:
-      - 8003:8003 # dev magic proxy vite thing
+      - 127.0.0.1:8003:8003 # dev magic proxy vite thing
     tty: true
     build:
       context: ./frontend
@@ -58,7 +58,7 @@ services:
       ENGINE_con1: sqlite@dbgate-plugin-sqlite
     restart: always
     ports:
-      - 8101:3000
+      - 127.0.0.1:8101:3000
     volumes:
       - ./backend/.dev/:/app/sqlite/
     networks:
@@ -73,7 +73,7 @@ services:
     container_name: mailpit
     restart: unless-stopped
     ports:
-      - 8102:8025
+      - 127.0.0.1:8102:8025
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
@@ -102,9 +102,9 @@ services:
       - -dnsserver
       - 172.20.0.137:5353
     ports:
-      - 8201:14000 # ACME port
-      - 8202:15000 # Management port
-      - 8203:8055 # pebble-challtestsr
+      - 127.0.0.1:8201:14000 # ACME port
+      - 127.0.0.1:8202:15000 # Management port
+      - 127.0.0.1:8203:8055 # pebble-challtestsr
     environment:
       - PEBBLE_VA_NOSLEEP=1
     volumes:
@@ -124,7 +124,7 @@ services:
       default:
         ipv4_address: 172.20.0.135
     ports:
-      - 8107:80
+      - 127.0.0.1:8107:80
 
   # Utils container with debugging tools
   test:
@@ -141,8 +141,8 @@ services:
     command: mitmweb --web-host 0.0.0.0 --web-port 8080 --listen-port 8081 --no-web-open-browser --ssl-insecure
     tty: true
     ports:
-      - "8105:8080" # Web interface
-      - "8106:8081" # Proxy port (for external access)
+      - "127.0.0.1:8105:8080" # Web interface
+      - "127.0.0.1:8106:8081" # Proxy port (for external access)
     volumes:
       - mitmproxy_data:/home/mitmproxy/.mitmproxy
     restart: unless-stopped
