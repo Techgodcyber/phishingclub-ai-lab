@@ -4,17 +4,9 @@
 
 ### 1. Set the API Keys
 
-Easiest: open **Settings > AI Assistant**, paste a Claude or DeepSeek key, and click Save Key. Keys saved there take priority over `.env` and can be changed without a restart.
+Open **Settings > AI Assistant**, paste a Claude or DeepSeek key, and click Save Key. The key is saved in the database and can be changed without a restart.
 
-Or set them in the `.env` file in the phishclub root:
-
-```bash
-# Claude API (recommended for better Phishing Club context)
-CLAUDE_API_KEY=sk-ant-...
-
-# Or Deepseek (cheaper alternative)
-DEEPSEEK_API_KEY=sk-...
-```
+Do not set keys in `.env`: the current `docker-compose.yml` does not pass `.env` values into the containers.
 
 ### 2. Rebuild Docker Containers
 
@@ -52,7 +44,7 @@ Admin dashboard will show the purple chat button in the bottom-right corner.
 ## Troubleshooting
 
 ### "AI API key not configured"
-- Add the key in **Settings > AI Assistant**, or set `CLAUDE_API_KEY` or `DEEPSEEK_API_KEY` in the `.env` file
+- Add the key in **Settings > AI Assistant**
 
 ### Chat widget not appearing
 - Make sure you're logged in (the widget only shows for authenticated users)
